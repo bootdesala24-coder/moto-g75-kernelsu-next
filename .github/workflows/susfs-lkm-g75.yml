@@ -1,0 +1,64 @@
+name: G75 official SUSFS GKI-LKM verification
+on:
+  push:
+    branches: ['experimento/susfs-lkm-g75']
+    paths:
+      - '.github/workflows/susfs-lkm-g75.yml'
+      - 'analysis/inspect_susfs_lkm.py'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch previously verified G75 KernelSU build
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: experimental-kernelsu-next
+          path: input/kernel
+          run-id: 53065539032
+          github-token: ${{ github.token }}
+      - name: Fetch verified official Manager
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: verified-manager-v3.5.0
+          path: input/manager
+          run-id: 53065539032
+          github-token: ${{ github.token }}
+      - name: Verify official Manager, ksud and SUSFS 6.6 module
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p results
+          apk=input/manager/KernelSU_Next_v3.5.0_33808-release.apk
+          printf '%s  %s\n' ae396d421dc4c27dfa4d3947cf78c4f3e38587fc65f52d2a7d0179c618354b50 "$apk" | sha256sum -c -
+          unzip -p "$apk" lib/arm64-v8a/libksud.so > results/ksud-extracted.bin
+          printf '%s  %s\n' 6c5ffd05eaef8c37ef5f6d9254093902752963aa8f123aa7a17a004864604568 results/ksud-extracted.bin | sha256sum -c -
+          rm results/ksud-extracted.bin
+          curl --fail --location --retry 3 --connect-timeout 30 --max-time 300 \
+            --output results/android15-6.6_susfs_guard_lkm.ko \
+            https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.5.0/android15-6.6_susfs_guard_lkm.ko
+          printf '%s  %s\n' 282a85b62ef69b587fd19e11e0216bf5f3cf478dc82ecbda6a8ff6fbcbea51ae results/android15-6.6_susfs_guard_lkm.ko | sha256sum -c -
+          python3 analysis/inspect_susfs_lkm.py \
+            --build input/kernel/kernelsu-next \
+            --module results/android15-6.6_susfs_guard_lkm.ko \
+            --output results/inspection.json
+          printf '%s\n' 'Official SUSFS v2.3.0 GKI-LKM for android15-6.6.' \
+            'Static inspection only; runtime loading on Moto G75 is not established.' \
+            'Do not flash this .ko to boot or use it as a boot image.' \
+            'The official KernelSU Next 3.5.0 ksud manages this SUSFS module.' > results/LEIA-ME.txt
+          (cd results && sha256sum android15-6.6_susfs_guard_lkm.ko inspection.json LEIA-ME.txt > SHA256SUMS)
+      - name: Preserve diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: moto-g75-susfs-gki-lkm-verificacao
+          path: results/
+          if-no-files-found: warn
+          retention-days: 14
