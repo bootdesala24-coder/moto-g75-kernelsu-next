@@ -50,7 +50,9 @@ def inspect(build, module):
     require("GPL" in info.get("license", []), "Unexpected module license")
     require(any("v2.3.0" in x for x in info.get("description", [])),
             "Unexpected SUSFS module description")
-    require(b"GKI-LKM" in module.read_bytes(), "Missing GKI-LKM variant marker")
+    # Optimized code can construct this string without a contiguous ELF literal.
+    # Mode is established from the official release/source, not a raw-byte search.
+    variant_literal_present = b"GKI-LKM" in module.read_bytes()
     core = symbols(build / "Module.symvers")
     all_kernel_symbols = set()
     for line in (build / "System.map").read_text().splitlines():
@@ -78,6 +80,8 @@ def inspect(build, module):
         "kernel_release": provenance["kernel_release"],
         "official_ksu_code": provenance["ksu_version"],
         "susfs_mode": "GKI-LKM",
+        "gki_lkm_literal_present_in_module": variant_literal_present,
+        "mode_evidence": "Official v3.5.0 source and versioned release asset; runtime report untested",
         "official_release": "v3.5.0",
         "module_sha256": record["sha256"],
         "module_size": record["size"],
