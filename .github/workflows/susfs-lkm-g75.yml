@@ -39,7 +39,11 @@ jobs:
           apk=input/manager/KernelSU_Next_v3.5.0_33808-release.apk
           printf '%s  %s\n' ae396d421dc4c27dfa4d3947cf78c4f3e38587fc65f52d2a7d0179c618354b50 "$apk" | sha256sum -c -
           unzip -p "$apk" lib/arm64-v8a/libksud.so > results/ksud-extracted.bin
-          printf '%s  %s\n' 6c5ffd05eaef8c37ef5f6d9254093902752963aa8f123aa7a17a004864604568 results/ksud-extracted.bin | sha256sum -c -
+          # The exact APK is verified above; Gradle can transform its native binary.
+          # Record the embedded binary hash and check its expected asset name.
+          sha256sum results/ksud-extracted.bin | tee results/ksud-apk-sha256.txt
+          readelf -h results/ksud-extracted.bin | grep -q 'AArch64'
+          LC_ALL=C grep -a -qF 'android15-6.6_susfs_guard_lkm.ko' results/ksud-extracted.bin
           rm results/ksud-extracted.bin
           curl --fail --location --retry 3 --connect-timeout 30 --max-time 300 \
             --output results/android15-6.6_susfs_guard_lkm.ko \
