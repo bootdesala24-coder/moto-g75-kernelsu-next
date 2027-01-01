@@ -1,0 +1,49 @@
+name: Verify G75 SUSFS against known GKI reference
+on:
+  push:
+    branches: ['experimento/susfs-g75-6.6']
+    paths:
+      - '.github/workflows/susfs-compare.yml'
+      - 'scripts/compare_susfs_reference.py'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Download original GKI reference from successful run
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: experimental-reference
+          path: input/reference
+          run-id: 53065539032
+          github-token: ${{ github.token }}
+      - name: Download successful SUSFS experiment
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: g75-susfs-experimental-diagnostics
+          path: input/susfs
+          run-id: 53165119411
+          github-token: ${{ github.token }}
+      - name: Verify source pins, file hashes, symbols and configuration
+        run: |
+          set -euo pipefail
+          mkdir -p results
+          python3 scripts/compare_susfs_reference.py \
+            --reference input/reference/reference \
+            --susfs input/susfs/kernelsu-next \
+            --output results/susfs-comparison.json
+      - name: Save comparison report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: g75-susfs-reference-comparison
+          path: results/
+          if-no-files-found: warn
+          retention-days: 14
