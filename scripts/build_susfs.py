@@ -40,6 +40,19 @@ def json_write(path, data):
     path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
 
 
+def pin_ksu_upstream_base(repository, base_commit):
+    """Use the verified upstream ancestor for the fork's version calculation."""
+    run("git", "cat-file", "-e", base_commit + "^{commit}", cwd=repository)
+    run("git", "merge-base", "--is-ancestor", base_commit, "HEAD", cwd=repository)
+    # Kbuild explicitly reads this fully-qualified remote tracking ref. Pin it
+    # locally; a same-named tag or a moved remote branch cannot change the build.
+    remote_ref = "refs/remotes/origin/dev"
+    run("git", "update-ref", remote_ref, base_commit, cwd=repository)
+    actual = run("git", "merge-base", "HEAD", remote_ref, cwd=repository, capture=True)
+    if actual != base_commit:
+        raise ValueError("Unexpected KernelSU fork upstream base")
+
+
 def main(variant):
     lock, device = validate_inputs()
     work = ROOT / "work" / variant
@@ -118,6 +131,30 @@ def main(variant):
     if f"CLANG_VERSION={lock['clang']['version']}\n" not in constants:
         raise ValueError("Toolchain does not match source build configuration")
 
+    if variant == "kernelsu-next":
+        fork_commit = "cf82e4a3c4f5080588c4a50efc6b23b7d33e3ec1"
+        checkout("https://github.com/pershoot/KernelSU-Next.git", fork_commit, ksu, full=True)
+        run("git", "checkout", "-b", "dev-susfs-experiment", cwd=ksu)
+        base_commit = "12a1fd1bb671198942e698df17183809c83e2b2b"
+        pin_ksu_upstream_base(ksu, base_commit)
+        report["ksu_fork_commit"] = fork_commit
+        report["ksu_upstream_base"] = base_commit
+        (source / "drivers/kernelsu").symlink_to("../../KernelSU-Next/kernel")
+        with (source / "drivers/Makefile").open("a") as stream:
+            stream.write("\nobj-$(CONFIG_KSU) += kernelsu/\n")
+        with (source / "drivers/Kconfig").open("a") as stream:
+            stream.write('\nsource "drivers/kernelsu/Kconfig"\n')
+        report["ksu_commit_count"] = run("git", "rev-list", "--count", "HEAD",
+                                          cwd=ksu, capture=True)
+
+        version = int(run("git", "rev-list", "--count", base_commit,
+                          cwd=ksu, capture=True)) + 30000
+        report["ksu_expected_version"] = version
+        uapi = lock["kernelsu"]["uapi"]
+        if f"KERNEL_SU_UAPI_VERSION = {uapi};" not in (ksu / "uapi/supercall.h").read_text():
+            raise ValueError("Unexpected KernelSU UAPI")
+        report.update(ksu_version=version, ksu_uapi=uapi)
+
     archive = work / "clang.tar.gz"
     run("curl", "--fail", "--location", "--retry", "3", "--retry-delay", "5",
         "--connect-timeout", "30", "--max-time", "1200", "--output", archive,
@@ -146,31 +183,6 @@ def main(variant):
     report["host_packages"] = run("dpkg-query", "-W", "-f=${Package}=${Version}\n",
                                   capture=True).splitlines()
     json_write(artifacts / "provenance.json", report)
-
-    if variant == "kernelsu-next":
-        fork_commit = "cf82e4a3c4f5080588c4a50efc6b23b7d33e3ec1"
-        checkout("https://github.com/pershoot/KernelSU-Next.git", fork_commit, ksu, full=True)
-        run("git", "checkout", "-b", "dev-susfs-experiment", cwd=ksu)
-        base_commit = run("git", "merge-base", "HEAD", "origin/dev", cwd=ksu, capture=True)
-        if base_commit != "12a1fd1bb671198942e698df17183809c83e2b2b":
-            raise ValueError("Unexpected KernelSU fork upstream base")
-        report["ksu_fork_commit"] = fork_commit
-        report["ksu_upstream_base"] = base_commit
-        (source / "drivers/kernelsu").symlink_to("../../KernelSU-Next/kernel")
-        with (source / "drivers/Makefile").open("a") as stream:
-            stream.write("\nobj-$(CONFIG_KSU) += kernelsu/\n")
-        with (source / "drivers/Kconfig").open("a") as stream:
-            stream.write('\nsource "drivers/kernelsu/Kconfig"\n')
-        report["ksu_commit_count"] = run("git", "rev-list", "--count", "HEAD",
-                                          cwd=ksu, capture=True)
-
-        version = int(run("git", "rev-list", "--count", base_commit,
-                          cwd=ksu, capture=True)) + 30000
-        report["ksu_expected_version"] = version
-        uapi = lock["kernelsu"]["uapi"]
-        if f"KERNEL_SU_UAPI_VERSION = {uapi};" not in (ksu / "uapi/supercall.h").read_text():
-            raise ValueError("Unexpected KernelSU UAPI")
-        report.update(ksu_version=version, ksu_uapi=uapi)
 
     make = ["make", "-C", source, f"O={output}", "ARCH=arm64", "LLVM=1",
             "LLVM_IAS=1", "CROSS_COMPILE=aarch64-linux-gnu-", "LOCALVERSION=",
