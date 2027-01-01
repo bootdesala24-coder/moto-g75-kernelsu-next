@@ -1,0 +1,96 @@
+#!/system/bin/sh
+# Moto G75 sorap - SUSFS GKI-LKM, teste manual e sem ativacao automatica.
+# O payload deste arquivo e gerado pelo Actions apos verificacao estatica.
+MODE="${1:-status}"
+KSUD="/data/adb/ksud"
+EXPECTED_KO_SHA="@MODULE_SHA256@"
+EXPECTED_KSUD_SHA="6d2c496bb44e5b2f871b7513e940ac6d209002c898a8155b6b3cec9b937ad3a1"
+EXPECTED_RELEASE="6.6.87-android15-8-lab-4k"
+
+case "$MODE" in
+  status|testar) ;;
+  *) echo "Uso: sh $0 [status|testar]"; exit 2 ;;
+esac
+if [ "$(id -u)" != 0 ]; then
+  echo "Execute como root pelo KernelSU Next."
+  exit 1
+fi
+if [ ! -x "$KSUD" ]; then
+  echo "ksud nao encontrado em $KSUD."
+  exit 1
+fi
+
+DEVICE="$(getprop ro.product.device)"
+FINGERPRINT="$(getprop ro.build.fingerprint)"
+RELEASE="$(uname -r)"
+echo "Aparelho: $DEVICE"
+echo "Kernel: $RELEASE"
+echo "Firmware: $FINGERPRINT"
+echo "--- KernelSU ---"
+INFO="$("$KSUD" debug info 2>&1)" || {
+  echo "Falha ao consultar KernelSU: $INFO"
+  exit 1
+}
+printf '%s\n' "$INFO"
+echo "--- SUSFS atual ---"
+if CURRENT_VERSION="$("$KSUD" susfs version 2>/dev/null)"; then
+  echo "Versao: $CURRENT_VERSION"
+  "$KSUD" susfs variant 2>/dev/null || :
+else
+  echo "Nao foi possivel confirmar SUSFS ativo."
+fi
+if [ "$MODE" = status ]; then
+  echo "Diagnostico concluido; nenhuma alteracao foi feita."
+  exit 0
+fi
+
+[ "$DEVICE" = "sorap" ] || { echo "Aparelho diferente do Moto G75 sorap; abortado."; exit 1; }
+case "$FINGERPRINT" in
+  *W1UQ36H.73-38*) ;;
+  *) echo "Firmware diferente da base validada; abortado."; exit 1 ;;
+esac
+[ "$RELEASE" = "$EXPECTED_RELEASE" ] || { echo "Kernel diferente da base validada; abortado."; exit 1; }
+printf '%s\n' "$INFO" | grep -qx 'version: 33808' || { echo "KernelSU diferente do 33808; abortado."; exit 1; }
+printf '%s\n' "$INFO" | grep -qx 'uapi_version: 7' || { echo "UAPI diferente da versao 7; abortado."; exit 1; }
+printf '%s\n' "$INFO" | grep -qx 'lkm: false' || { echo "KernelSU nao esta no modo integrado esperado; abortado."; exit 1; }
+command -v sha256sum >/dev/null 2>&1 || { echo "sha256sum indisponivel; abortado."; exit 1; }
+ACTUAL_KSUD="$(sha256sum "$KSUD" | awk '{print $1}')"
+[ "$ACTUAL_KSUD" = "$EXPECTED_KSUD_SHA" ] || { echo "ksud difere da versao oficial validada; abortado."; exit 1; }
+if PROBE_OUTPUT="$("$KSUD" susfs version 2>&1)"; then
+  echo "Ja existe SUSFS ativo. Nao sera carregada uma segunda copia."
+  exit 1
+else
+  case "$PROBE_OUTPUT" in
+    *"SUSFS operation not supported"*) ;;
+    *) echo "Nao foi possivel determinar o estado do SUSFS; abortado: $PROBE_OUTPUT"; exit 1 ;;
+  esac
+fi
+command -v base64 >/dev/null 2>&1 || { echo "base64 indisponivel; abortado."; exit 1; }
+TMP_MODULE="$(mktemp /data/local/tmp/g75-susfs-lkm.XXXXXX)" || exit 1
+trap 'rm -f "$TMP_MODULE"' EXIT HUP INT TERM
+umask 077
+awk 'found { print } /^__G75_SUSFS_LKM_PAYLOAD__$/ { found=1 }' "$0" | base64 -d > "$TMP_MODULE" || {
+  echo "Falha ao extrair modulo."
+  exit 1
+}
+ACTUAL_KO_SHA="$(sha256sum "$TMP_MODULE" | awk '{print $1}')"
+[ "$ACTUAL_KO_SHA" = "$EXPECTED_KO_SHA" ] || { echo "Hash do modulo incorreto; abortado."; exit 1; }
+echo "Carregando modulo SUSFS apenas para esta inicializacao..."
+if "$KSUD" insmod "$TMP_MODULE"; then
+  echo "Carregamento retornou sucesso; conferindo SUSFS..."
+else
+  CODE=$?
+  echo "Falha ao carregar; codigo $CODE. Nenhuma ativacao automatica foi configurada."
+  exit "$CODE"
+fi
+VERSION="$("$KSUD" susfs version 2>/dev/null)" || { echo "Nao foi possivel confirmar a versao; confira o Manager."; exit 1; }
+VARIANT="$("$KSUD" susfs variant 2>/dev/null)" || { echo "Nao foi possivel confirmar o modo; confira o Manager."; exit 1; }
+echo "Versao reportada: $VERSION"
+echo "Modo reportado: $VARIANT"
+if [ "$VERSION" != "v2.3.0" ] || [ "$VARIANT" != "GKI-LKM" ]; then
+  echo "O retorno foi diferente do esperado; modulo pode estar carregado, confira antes de tentar de novo."
+  exit 1
+fi
+echo "SUSFS v2.3.0 GKI-LKM reportado. Este script nao configurou carregamento automatico."
+exit 0
+
