@@ -1,0 +1,53 @@
+name: Experimental G75 KernelSU Next with built-in SUSFS
+on:
+  push:
+    branches: ['experimento/susfs-g75-6.6']
+    paths:
+      - '.github/workflows/susfs-build.yml'
+      - 'scripts/build_susfs.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: g75-susfs-experimental
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate inputs and existing tests
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -v
+          python3 scripts/validate.py --inputs
+          python3 -m py_compile scripts/build_susfs.py
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bc bison flex libssl-dev libelf-dev zlib1g-dev \
+            libzstd-dev dwarves lz4 rsync cpio git curl xz-utils patch \
+            binutils-aarch64-linux-gnu
+      - name: Build experimental kernel
+        run: |
+          set -o pipefail
+          mkdir -p artifacts
+          python3 -u scripts/build_susfs.py kernelsu-next 2>&1 | tee artifacts/susfs-build.log
+      - name: Check known device module requirements
+        run: |
+          set -euo pipefail
+          (cd artifacts/kernelsu-next && sha256sum --quiet -c SHA256SUMS)
+          python3 analysis/verify_device_modules.py --build-dir artifacts/kernelsu-next --output artifacts/device-checks.json
+      - name: Preserve experimental results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: g75-susfs-experimental-diagnostics
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 1
