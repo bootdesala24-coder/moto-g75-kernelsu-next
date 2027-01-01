@@ -2,8 +2,10 @@
 
 **Compilado em 31/12/2026.** Os cinco jobs da [execução 53065539032](https://github.com/bootdesala24-coder/moto-g75-kernelsu-next/actions/runs/53065539032)
 passaram. O novo kernel integrado é o **33808, UAPI 7** para o XT2437-1,
-firmware W1UQ36H.73-38, retbr. O teste físico desta versão ainda está pendente.
-A v3.4.2 continua sendo a última versão confirmada pelo proprietário.
+firmware W1UQ36H.73-38, retbr. O proprietário confirmou a inicialização temporária
+e o funcionamento da v3.5.0 após a gravação e a reinicialização.
+
+Veja o [registro do teste físico e a avaliação de compatibilidade com LKM](docs/compatibilidade-lkm.md).
 
 - [Leia o relatório da atualização e a receita de reprodução](docs/atualizacao-v3.5.0.md).
 - Consulte a [validação do boot](docs/validacao-v3.5.0.json) e o

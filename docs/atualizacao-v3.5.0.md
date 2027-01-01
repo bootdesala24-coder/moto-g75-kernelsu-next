@@ -7,7 +7,8 @@ A base continua em Android 16, patch 2026-04-01 e GKI 6.6.87, KMI
 `android15-6.6-8`, páginas de 4 KiB. O proprietário informou que o firmware não
 mudou. A versão do kernel exibida por `uname -r` permanece
 `6.6.87-android15-8-lab-4k`. O Manager identifica a nova parte integrada
-como **v3.5.0, 33808-7, BUILT-IN**. O teste físico desta atualização está pendente.
+como **v3.5.0, 33808-7, BUILT-IN**. O proprietário confirmou o
+funcionamento após reiniciar. Veja o [registro do teste físico](compatibilidade-lkm.md).
 
 O [modelo do guia](../update/LEIA-ME.txt.in) acompanha a receita.
 Use a versão preenchida distribuída no ZIP. A imagem nova atualiza
@@ -72,7 +73,7 @@ o hash e o conteúdo de novo. A imagem não tem assinatura da Motorola.
 No Windows, 29 simulações com ADB e Fastboot falsos exercitaram os slots
 a e b, a verificação do backup e erros de identificação, leitura e integridade.
 Os arquivos CMD apenas consultam o celular e apresentam comandos manuais.
-O modo de teste temporário ainda depende do suporte do bootloader do aparelho.
+O bootloader deste aparelho aceitou o teste temporário do boot integrado v3.5.0.
 
 ## Como repetir a verificação e o empacotamento
 
@@ -111,9 +112,9 @@ gera uma nova chave de laboratório e pode usar pacotes diferentes do runner.
 Para outro run, use as duas variantes dele e troque o commit e o número de
 execução juntos. Não misture saídas antigas e novas.
 
-## Depois do teste físico
+## Resultado no aparelho
 
-Guarde o backup da v3.4.2 fora do telefone. Confira a versão integrada,
-o acesso root, SELinux, rede, suspensão, áudio, câmeras, biometria, carga
-e reinicialização. Registre o resultado com o slot e o hash do boot ativo.
-Até esse retorno, a v3.4.2 permanece a última versão confirmada pelo proprietário.
+O proprietário confirmou a v3.5.0 integrada após o teste temporário e a
+reinicialização com a imagem gravada. A [avaliação de compatibilidade](compatibilidade-lkm.md)
+registra os limites desse teste e os hashes da cópia de recuperação. Os relatórios
+originais preservam o estado das verificações no momento do empacotamento.
