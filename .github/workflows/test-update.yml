@@ -1,0 +1,22 @@
+name: Simulate G75 update checks on Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: ['update/ksunext-v3.5.0-sorap']
+    paths:
+      - '.github/workflows/test-update.yml'
+      - 'analysis/test_windows_update.ps1'
+      - 'update/*.cmd'
+permissions:
+  contents: read
+jobs:
+  simulate:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test both slots, backup integrity and failure paths with mock devices
+        shell: powershell
+        run: .\analysis\test_windows_update.ps1
