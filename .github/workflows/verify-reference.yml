@@ -1,0 +1,43 @@
+name: Verify original G75 kernel reference and recovery Manager
+on:
+  workflow_dispatch:
+  push:
+    branches: ['update/ksunext-v3.5.0-sorap']
+    paths:
+      - '.github/workflows/verify-reference.yml'
+      - 'analysis/collect_reference.py'
+permissions:
+  contents: read
+jobs:
+  reference-material:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare the public GKI to the saved inspection
+        run: |
+          url=$(jq -er '.upstream_reference.url' sources.lock.json)
+          curl -fLsS --proto '=https' --retry 3 -o gki.zip "$url"
+          python3 analysis/collect_reference.py gki.zip public-reference
+      - name: Verify standard v3.4.2 Manager for recovery
+        run: |
+          sha=$(jq -er '.apk_sha256' docs/manager-apk-verification.json)
+          cert=$(jq -er '.certificate_sha256' docs/manager-apk-verification.json)
+          apk=KernelSU_Next_v3.4.2_33355-release.apk
+          cd public-reference
+          curl -fLsS --proto '=https' --retry 3 -o "$apk" "https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/$apk"
+          echo "$sha  $apk" | sha256sum -c -
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          "$signer" verify --verbose --print-certs "$apk" > verification.txt
+          grep -Eq '^Verified using v2 scheme .*: true$' verification.txt
+          grep -Fx 'Number of signers: 1' verification.txt
+          grep -Ex "^(V2 Signer:|Signer #1) certificate SHA-256 digest: $cert$" verification.txt
+          sha256sum * > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: g75-public-reference
+          path: public-reference/
+          retention-days: 14
+          if-no-files-found: error
