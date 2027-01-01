@@ -1,0 +1,89 @@
+name: Build exact G75 6.6.87 SUSFS GKI-LKM
+on:
+  push:
+    branches: ['experimento/susfs-lkm-g75']
+    paths:
+      - '.github/workflows/susfs-lkm-exact.yml'
+      - 'analysis/inspect_susfs_lkm_exact.py'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: g75-susfs-lkm-exact
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate inputs and tests
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -v
+          python3 -m unittest discover -s analysis -p 'test_*.py' -v
+          python3 scripts/validate.py --inputs
+          python3 -m py_compile analysis/inspect_susfs_lkm_exact.py
+      - name: Fetch working G75 build reference
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: experimental-kernelsu-next
+          path: input/reference
+          run-id: 53065539032
+          github-token: ${{ github.token }}
+      - name: Install kernel build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bc bison flex libssl-dev libelf-dev zlib1g-dev \
+            libzstd-dev dwarves lz4 rsync cpio git curl xz-utils \
+            binutils-aarch64-linux-gnu
+      - name: Prepare exact 6.6.87 kernel build tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          python3 -u scripts/build.py kernelsu-next 2>&1 | tee artifacts/kernel-build.log
+      - name: Build separate official SUSFS LKM for that exact tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE/work/kernelsu-next"
+          test "$(git -C "$root/linux" rev-parse HEAD)" = 88d70c0b44bff103947b599e40bb36bd5af92891
+          test "$(git -C "$root/KernelSU-Next" rev-parse HEAD)" = 11c5ff88ed5da6dde1ffef055335352a37c36ae6
+          module_src="$root/KernelSU-Next/kernel/susfs"
+          test -f "$module_src/Makefile"
+          export PATH="$root/clang/bin:$PATH"
+          make -C "$root/linux" O="$root/out" ARCH=arm64 LLVM=1 LLVM_IAS=1 \
+            CROSS_COMPILE=aarch64-linux-gnu- LOCALVERSION= \
+            KCFLAGS=-D__ANDROID_COMMON_KERNEL__ \
+            M="$module_src" KBUILD_MODPOST_WARN=1 -j4 modules 2>&1 | tee artifacts/lkm-build.log
+          test -s "$module_src/susfs_guard_lkm.ko"
+          mkdir -p artifacts/lkm
+          cp "$module_src/susfs_guard_lkm.ko" artifacts/lkm/susfs_guard_lkm-g75-6.6.87.ko
+      - name: Compare exact LKM to the working kernel
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 analysis/inspect_susfs_lkm_exact.py \
+            --reference input/reference/kernelsu-next \
+            --built artifacts/kernelsu-next \
+            --module artifacts/lkm/susfs_guard_lkm-g75-6.6.87.ko \
+            --output artifacts/lkm/inspection.json
+          printf '%s\n' 'SUSFS GKI-LKM experimental do Moto G75.' \
+            'Esta e uma verificacao estatica; nao foi carregado no aparelho.' \
+            'O arquivo KO e um modulo de kernel, nao e uma imagem boot.' \
+            'Nao foi feita ativacao automatica nem alteracao de particoes.' > artifacts/lkm/LEIA-ME.txt
+          (cd artifacts/lkm && sha256sum susfs_guard_lkm-g75-6.6.87.ko inspection.json LEIA-ME.txt > SHA256SUMS)
+      - name: Preserve results and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: moto-g75-susfs-lkm-6.6.87-experimental
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 1
