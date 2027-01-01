@@ -1,5 +1,13 @@
 name: Package verified G75 SUSFS LKM
 on:
+  push:
+    branches: ['experimento/susfs-lkm-g75']
+    paths:
+      - '.github/workflows/package-susfs-lkm.yml'
+      - 'scripts/package_g75_susfs_lkm.py'
+      - 'scripts/g75-susfs-lkm.sh.in'
+      - 'tests/test_g75_lkm_helper.py'
+      - 'tests/test_package_g75_susfs_lkm.py'
   workflow_dispatch:
     inputs:
       build_run_id:
@@ -20,7 +28,7 @@ jobs:
       - name: Verify the selected build completed successfully
         env:
           GH_TOKEN: ${{ github.token }}
-          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+          BUILD_RUN_ID: ${{ inputs.build_run_id || '53168986845' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -32,11 +40,11 @@ jobs:
         with:
           name: moto-g75-susfs-lkm-6.6.87-experimental
           path: input
-          run-id: ${{ inputs.build_run_id }}
+          run-id: ${{ inputs.build_run_id || '53168986845' }}
           github-token: ${{ github.token }}
       - name: Verify and package the module
         env:
-          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+          BUILD_RUN_ID: ${{ inputs.build_run_id || '53168986845' }}
         run: |
           set -euo pipefail
           python3 -m unittest discover -s tests -v
