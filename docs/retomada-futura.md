@@ -1,7 +1,9 @@
 # Retomar a compilação do Moto G75
 
-Registro de 29/10/2026, fuso America/Fortaleza. Este documento é a entrada atual
-para continuar o projeto. Leia junto com `user-confirmed-success.json`.
+**Atualização de 31/12/2026.** Nesta branch, consulte primeiro
+[KernelSU Next v3.5.0](atualizacao-v3.5.0.md). O registro abaixo é o histórico
+de 29/10/2026, fuso America/Fortaleza, referente à versão v3.4.2. Leia junto
+com `user-confirmed-success.json`.
 
 ## O que aconteceu
 

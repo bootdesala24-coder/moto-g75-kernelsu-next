@@ -1,0 +1,139 @@
+Moto G75 5G  |  KernelSU Next v3.5.0  |  atualização da v3.4.2
+
+Use somente no XT2437-1 (sorap), W1UQ36H.73-38, retbr, Android 16,
+patch de 01/04/2026. O kernel continua 6.6.87-android15-8-lab-4k.
+A nova versão integrada é 33808, UAPI 7, modo BUILT-IN.
+
+Comece pela etapa 1. Os arquivos CMD conferem os dados e mostram comandos.
+Nenhum deles grava uma partição. Este ZIP é para extrair no PC. Não o instale
+como módulo, pelo recovery ou pela opção de instalação LKM do Manager.
+
+Esta compilação passou nos testes estáticos. Falta o teste no aparelho.
+Uma falha pode impedir o Android de iniciar. Faça backup dos seus dados
+pessoais, carregue o telefone e deixe um cabo confiável e o PC disponíveis.
+O backup de boot não contém fotos nem aplicativos. Não prossiga durante uma
+OTA ou se mudou de firmware. Mantenha o bootloader já desbloqueado como está.
+
+1. Confira o aparelho e salve a versão que funciona
+
+Use uma cópia nova das Platform-Tools do Android para Windows.
+https://developer.android.com/tools/releases/platform-tools
+
+Extraia todos os arquivos deste ZIP na pasta que contém adb.exe e fastboot.exe.
+Conecte apenas o G75. Autorize a depuração USB no seu computador de confiança.
+Na barra de endereço da pasta, digite cmd e pressione Enter. Nesse CMD, execute
+
+    01-CONFERIR.cmd
+
+O verificador lê com root as partições ativas. Se necessário, autorize o Shell
+do Android (UID 2000) no KernelSU Next durante essa verificação. Se a leitura
+falhar, confira a permissão e pare até conseguir concluir a etapa.
+
+Espere CONFERENCIA_OK. Anote a letra do slot e guarde uma segunda cópia
+do arquivo boot-v3.4.2-a.img ou boot-v3.4.2-b.img em outra pasta do PC.
+Esse arquivo é extraído do SEU aparelho e conferido por SHA-256. O ZIP
+inclui o aplicativo antigo para recuperação, mas não inclui o boot anterior.
+Se aparecer PARE, não avance. Guarde a mensagem para diagnóstico.
+
+2. Teste o novo kernel sem gravar a partição
+
+Deixe o Manager atual instalado por enquanto. Execute uma linha por vez.
+
+    adb.exe reboot bootloader
+    02-BOOTLOADER.cmd
+
+Confira se está no bootloader desbloqueado, no mesmo aparelho e no mesmo slot
+da etapa 1. O verificador confere o backup e mostra o comando de teste
+
+    fastboot.exe boot boot-g75-v3.5.0.img
+
+O suporte a esse comando no G75 ainda não foi confirmado. Se ele falhar,
+pare e anote o erro. Se o aparelho continuar no bootloader, use
+fastboot.exe reboot para voltar sem gravar. Se ficar esperando o aparelho,
+interrompa com Ctrl+C e confira o driver USB. Não avance com um erro.
+
+Se o Android iniciar, abra o Manager. Confira a parte do KERNEL, que deve
+indicar v3.5.0 ou 33808-7 e BUILT-IN. O nome mostrado por uname -r é igual
+ao da versão antiga. O Manager antigo pode avisar que precisa de atualização
+porque sua UAPI é 5. Não use a opção de instalar kernel do aplicativo.
+Para uma segunda conferência do kernel em execução, tente
+
+    adb.exe shell sha256sum /sys/kernel/notes
+
+O hash desta compilação é
+@NOTES_SHA256@
+
+Se o Android bloquear a leitura, confira a versão integrada no Manager.
+Se a leitura funcionar e o hash for diferente, pare. Não mude o SELinux.
+
+Teste toque, rede, Wi-Fi, Bluetooth, câmera, som, leitor de digitais e carga.
+Rode adb.exe shell getenforce e espere Enforcing. Se não puder identificar
+a versão nova ou algum teste falhar, reinicie normalmente e pare. O teste
+temporário não substitui o boot salvo. O Android pode alterar dados de apps.
+
+3. Grave somente se o teste foi aprovado
+
+Com o Android ainda no teste temporário, retorne ao bootloader e confira
+novamente o slot e a cópia de recuperação.
+
+    adb.exe reboot bootloader
+    02-BOOTLOADER.cmd gravar
+
+O segundo comando apenas mostra a linha para gravar. Confira a letra do
+slot contra a etapa 1. Execute a linha exibida somente se for a mesma letra
+e estiver usando a mesma versão do sistema. Apenas boot do slot ativo muda.
+Não grave init_boot, vendor_boot, vbmeta ou o outro slot. Não execute os
+scripts da migração do Magisk, não apague dados e não altere o bloqueio.
+
+Espere OKAY no envio e na gravação. Se houver erro, pare e preserve a saída.
+Se a gravação ficou incompleta, confira a recuperação abaixo antes de reiniciar.
+Se terminou com sucesso, execute
+
+    fastboot.exe reboot
+
+4. Atualize o Manager e confirme o resultado
+
+Quando o Android iniciar com o novo kernel, desbloqueie a tela e execute
+
+    adb.exe install -r KernelSU_Next_v3.5.0_33808-release.apk
+
+Espere Success. Abra o Manager oficial e confira 33808-7 e BUILT-IN.
+Se houver erro de assinatura, pare. Não remova o aplicativo para forçar
+a instalação. No Termux, execute su -c id e confirme uid=0. Teste também
+GPS, suspensão e uma nova reinicialização antes de mudar módulos. Retire
+a permissão de root do Shell quando acabar, se foi dada só para a conferência.
+
+5. Recupere a versão anterior se a gravação causar falha
+
+Se só fez o teste temporário, reinicie normalmente. Se já gravou a imagem,
+entre no bootloader. Com o Android desligado, tente segurar Volume para
+baixo e Liga/Desliga. Use a mesma pasta no PC com o backup da etapa 1.
+
+    02-BOOTLOADER.cmd voltar
+
+O comando confere a cópia e mostra a linha para restaurar. Só a execute
+se a letra for exatamente a do slot gravado e o firmware continuar o mesmo.
+Se o aparelho trocou de slot, pare. Se a restauração terminar com OKAY,
+execute fastboot.exe reboot. Nenhum comando deste procedimento precisa
+mudar o slot ativo ou gravar init_boot.
+
+Se você já atualizou o Manager, a v3.4.2 do kernel usa a UAPI antiga.
+O APK KernelSU_Next_v3.4.2_33355-release.apk serve apenas para a volta.
+O Android pode recusar o downgrade sobre o app mais novo. Preserve os dados
+e as configurações antes de considerar reinstalar o aplicativo. Não use
+a opção de desinstalar o kernel, restaurar imagens ou desativar o root.
+
+Conferência técnica
+
+SHA-256 do boot v3.5.0
+@BOOT_SHA256@
+
+SHA-256 esperado do boot v3.4.2 salvo do celular
+c7e9d4f752a804c81107cb1c057fa7f5f8abec3a7bd2a5e98fe682575bf07160
+
+O arquivo VALIDACAO.json detalha os testes. O hash AVB foi conferido com
+o mesmo algoritmo NONE do pacote anterior. A imagem não tem assinatura OEM.
+O arquivo SHA256SUMS.txt confere a integridade do conteúdo extraído.
+
+https://github.com/bootdesala24-coder/moto-g75-kernelsu-next/actions/runs/@RUN_ID@
+https://github.com/KernelSU-Next/KernelSU-Next/releases/tag/v3.5.0

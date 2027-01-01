@@ -1,4 +1,23 @@
-# Moto G75 — KernelSU Next compilado e retomada futura
+# Moto G75 5G · KernelSU Next v3.5.0
+
+**Compilado em 31/12/2026.** Os cinco jobs da [execução 53065539032](https://github.com/bootdesala24-coder/moto-g75-kernelsu-next/actions/runs/53065539032)
+passaram. O novo kernel integrado é o **33808, UAPI 7** para o XT2437-1,
+firmware W1UQ36H.73-38, retbr. O teste físico desta versão ainda está pendente.
+A v3.4.2 continua sendo a última versão confirmada pelo proprietário.
+
+- [Leia o relatório da atualização e a receita de reprodução](docs/atualizacao-v3.5.0.md).
+- Consulte a [validação do boot](docs/validacao-v3.5.0.json) e o
+  [manifesto com os hashes do ZIP e dos artefatos](docs/entrega-v3.5.0.json).
+- O pacote privado é uma atualização de `boot` no slot ativo, com backup
+  verificado no computador. Não execute os scripts históricos de migração
+  nem grave `init_boot`. Os ZIPs brutos do Actions são apenas insumos de compilação.
+
+## Histórico da v3.4.2
+
+O texto a seguir documenta a migração original. Os arquivos de entrada e o
+workflow citados nessa seção são os da
+[receita anterior](https://github.com/bootdesala24-coder/moto-g75-kernelsu-next/tree/f70df8d457cd8dd73f245234a084c464382f9e4f).
+
 
 **Estado em 29/10/2026 (America/Fortaleza): o proprietário informou que a
 instalação funcionou no aparelho.** O relato corresponde à entrega com KernelSU

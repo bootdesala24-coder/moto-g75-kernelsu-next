@@ -1,0 +1,181 @@
+{
+  "target": "Moto G75 5G XT2437-1 / sorap / retbr / W1UQ36H.73-38 / Android 16",
+  "run_id": 53065539032,
+  "commit": "b21914bba59f7d43e121ea597ff2f83cc8329ceb",
+  "sources": {
+    "schema": 1,
+    "kernel": {
+      "url": "https://android.googlesource.com/kernel/common",
+      "tag": "android15-6.6-2025-05_r19",
+      "commit": "88d70c0b44bff103947b599e40bb36bd5af92891",
+      "upstream_build_id": "14541233",
+      "source_identity_matches_device": true,
+      "version": "6.6.87",
+      "kmi": "android15-6.6-8"
+    },
+    "kernelsu": {
+      "url": "https://github.com/KernelSU-Next/KernelSU-Next.git",
+      "tag": "v3.5.0",
+      "commit": "11c5ff88ed5da6dde1ffef055335352a37c36ae6",
+      "version_code": 33808,
+      "uapi": 7,
+      "manager": {
+        "name": "KernelSU_Next_v3.5.0_33808-release.apk",
+        "sha256": "ae396d421dc4c27dfa4d3947cf78c4f3e38587fc65f52d2a7d0179c618354b50",
+        "certificate_sha256": "79e590113c4c4c0c222978e413a5faa801666957b1212a328e46c00c69821bf7",
+        "certificate_size": 998
+      }
+    },
+    "upstream_reference": {
+      "url": "https://dl.google.com/android/gki/gki-certified-boot-android15-6.6-2025-05_r19.zip",
+      "archive_sha256": "4722eae864358aca506ab52e4eeeeda28f8a3d716d4f0cd1bfeba262319d8f2d",
+      "kernel_sha256": "8e22c324821950c83d235a6c7f38895ee92431529356f911a3bdc94888699c88",
+      "config_sha256": "4bc095f8fb1b94d9841393ae949492f38328d9919f7e99d0853fdf2c989b4719",
+      "module_trust": {
+        "certificate": {
+          "offset": 34118400,
+          "size": 1357,
+          "sha256": "5601bbb5a627b517e1f8855e4ce8aec595a9764d2c013b85d8cfcde0808ca954"
+        },
+        "unprotected": {
+          "offset": 17467480,
+          "size": 499800,
+          "symbols": 8925,
+          "entry_width": 56,
+          "sha256": "4238848ff2d88dbb3d1e1d16b3ebf05eb1bc0f5d30aaf0c121a5ab741f373492"
+        },
+        "protected_exports": {
+          "offset": 17445216,
+          "size": 22264,
+          "symbols": 506,
+          "entry_width": 44,
+          "sha256": "6e736179148f6b1e35a4b895332131141b16043284ef6b1298773bda1099723a"
+        }
+      }
+    },
+    "clang": {
+      "version": "r510928",
+      "repository_commit": "a88a49e4f9d0ad9562e3dd75a3c197689d1a63f3",
+      "directory_tree": "5c8ecb6fa0e54db3b116ac04e4689e46c3f6eb19",
+      "archive": "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/a88a49e4f9d0ad9562e3dd75a3c197689d1a63f3/clang-r510928.tar.gz"
+    }
+  },
+  "kernel": "6.6.87-android15-8-lab-4k",
+  "kernel_ksu_version": 33808,
+  "uapi": 7,
+  "embedded_config_sha256": "ccc51db1e9dc8b6ba11185c79e6da72ca204e90d0362445afc9ea94b013f6dd9",
+  "kernel_notes_sha256": "4be73d153cf2b0efee3d8d26e5469e191bb2847b22007631324d2bfb22a714d4",
+  "preinit_sha256": "653dc16bf536d4c7f3fca07bb50da8998fc8487f84acbc24fc08dfa76528edbc",
+  "managers": [
+    {
+      "file": "KernelSU_Next_v3.5.0_33808-release.apk",
+      "sha256": "ae396d421dc4c27dfa4d3947cf78c4f3e38587fc65f52d2a7d0179c618354b50",
+      "signer_sha256": "79e590113c4c4c0c222978e413a5faa801666957b1212a328e46c00c69821bf7",
+      "signer_bytes": 998,
+      "apk_v2_verified_by_actions": true,
+      "variant": "standard"
+    },
+    {
+      "file": "KernelSU_Next_v3.4.2_33355-release.apk",
+      "sha256": "774a5511f7034a4930e881114e202319cbdc34c5aaaa5c7c6b6d2902364e4c58",
+      "signer_sha256": "79e590113c4c4c0c222978e413a5faa801666957b1212a328e46c00c69821bf7",
+      "signer_bytes": 998,
+      "apk_v2_verified_by_actions": true,
+      "variant": "standard"
+    }
+  ],
+  "comparison": {
+    "passed": true,
+    "reference_symbols": 9110,
+    "modified_symbols": 9110,
+    "removed": [],
+    "changed": [],
+    "added": [],
+    "config_changes": {
+      "CONFIG_KSU": [
+        "n",
+        "y"
+      ]
+    },
+    "unexpected_config_changes": {},
+    "vendor_abi_verified": false,
+    "device_tested": false,
+    "installable": false,
+    "scope": "Comparison against a locally compiled GKI reference, not the installed Motorola kernel"
+  },
+  "verified_reference": {
+    "reference_archive_sha256": "4722eae864358aca506ab52e4eeeeda28f8a3d716d4f0cd1bfeba262319d8f2d",
+    "kernel_sha256": "8e22c324821950c83d235a6c7f38895ee92431529356f911a3bdc94888699c88",
+    "salted_body_sha256": "f8a2381b3814b7702190ec421e28b1585099d8946d36c2cb7853b41ebf2bfaa7",
+    "recorded_body_sha256": "f8a2381b3814b7702190ec421e28b1585099d8946d36c2cb7853b41ebf2bfaa7",
+    "body_size": 36478976,
+    "matches_inspected_boot_body": true,
+    "reference_header_sha256": "639cf724fad173ec8bd25384f52370b0e85e10fe40c2f51ba95d670af4bc55b4",
+    "layout": [
+      36456960,
+      0,
+      0,
+      1584,
+      0,
+      0,
+      0,
+      0,
+      4
+    ],
+    "empty_cmdline": true,
+    "oem_signature_authenticated": false,
+    "hardware_tested": false
+  },
+  "module_trust": {
+    "reference": {
+      "original_certificate_in_builtin_keyring": true,
+      "unprotected_table_matches_original": true,
+      "protected_exports_table_matches_original": true,
+      "original_certificate_sha256": "5601bbb5a627b517e1f8855e4ce8aec595a9764d2c013b85d8cfcde0808ca954",
+      "scope": "Static trust and symbol-policy checks; actual device modules and hardware remain untested"
+    },
+    "kernelsu-next": {
+      "original_certificate_in_builtin_keyring": true,
+      "unprotected_table_matches_original": true,
+      "protected_exports_table_matches_original": true,
+      "original_certificate_sha256": "5601bbb5a627b517e1f8855e4ce8aec595a9764d2c013b85d8cfcde0808ca954",
+      "scope": "Static trust and symbol-policy checks; actual device modules and hardware remain untested"
+    }
+  },
+  "module_checks": {
+    "static_core_module_checks_passed": true,
+    "required_core_exports_checked": 3407,
+    "module_file_records": 618,
+    "unique_module_hashes": 448,
+    "workflow_commit": "b21914bba59f7d43e121ea597ff2f83cc8329ceb",
+    "run_id": "53065539032",
+    "variant": "kernelsu-next",
+    "failures": [],
+    "hardware_tested": false,
+    "installable": false,
+    "scope": "Required core CRCs, GPL export use, declared namespaces and vermagic; hardware behavior and full ABI equivalence are not established"
+  },
+  "boot": {
+    "file": "boot-g75-v3.5.0.img",
+    "sha256": "f6ffe40b67b10e92bc5554205f042d8f14b444a5aa168ac85d7f1b4ac06de89e",
+    "bytes": 100663296,
+    "header_version": 4,
+    "source_header_sha256": "639cf724fad173ec8bd25384f52370b0e85e10fe40c2f51ba95d670af4bc55b4",
+    "header_change": "kernel_size only",
+    "raw_kernel_sha256": "206a857c0569c69803057da98989fa6e86f049fef9f00fa78c31eb733b268968",
+    "raw_kernel_bytes": 36723200,
+    "ramdisk_bytes": 0,
+    "avbtool_sha256": "e5a664a38db623da00f080219bc0ee60a640a9dc4a872803616fae4938ac749b",
+    "avb_hash_verified": true,
+    "avb_digest": "5822dc2f0688609038f39925fd9dee9bc7008604ff82ccbe7008a7e89d6d5ad9",
+    "avb_algorithm": "NONE",
+    "oem_signed": false
+  },
+  "previous_boot_sha256": "c7e9d4f752a804c81107cb1c057fa7f5f8abec3a7bd2a5e98fe682575bf07160",
+  "expected_init_boot_sha256": "7746e1b3746360975563767f3af657ef47eaa4ab0eeb9c359cc38be94399b340",
+  "partition_to_update": "boot on the verified active slot only",
+  "physical_boot_tested": false,
+  "live_slot_verified": false,
+  "previous_boot_included": false,
+  "backup_required_before_install": true
+}

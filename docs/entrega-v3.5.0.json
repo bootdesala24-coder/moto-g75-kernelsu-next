@@ -1,0 +1,74 @@
+{
+  "file": "MotoG75-KernelSU-Next-v3.5.0.zip",
+  "sha256": "fc6200fb235e1df4d232f7dc11930e2850af46deb4fca051ef0ccb301491db16",
+  "size_bytes": 47638466,
+  "files": {
+    "01-CONFERIR.cmd": "d192f36b0380607e7ea54429558ea39bcda0694273ab4da22a930366a172780d",
+    "02-BOOTLOADER.cmd": "0f1353cbe6e5b2cea5dcb954e8293085fa00cf800a8d2f2cd831a2ae1db1b400",
+    "KernelSU_Next_v3.4.2_33355-release.apk": "774a5511f7034a4930e881114e202319cbdc34c5aaaa5c7c6b6d2902364e4c58",
+    "KernelSU_Next_v3.5.0_33808-release.apk": "ae396d421dc4c27dfa4d3947cf78c4f3e38587fc65f52d2a7d0179c618354b50",
+    "LEIA-ME.txt": "de73c2d655a101b7347ee8bfd585db04876a56b8b3daaa19bda8ba5df15d39aa",
+    "VALIDACAO.json": "668ed31c74a98c2caeddbadd1b747bf500867a19edd5ae4748dd18031241051d",
+    "boot-g75-v3.5.0.img": "f6ffe40b67b10e92bc5554205f042d8f14b444a5aa168ac85d7f1b4ac06de89e",
+    "conferir-pacote.cmd": "8dcbfc87b6bff5c05c3a14d132b527e4fd7f5a5e652b5ce947134cc55d5876a8",
+    "SHA256SUMS.txt": "c9111f6b3af13fef3c9d933a6934eb528cb3d0fee2ea8144ca31aba9cfe0474e"
+  },
+  "kernelsu_release": "v3.5.0",
+  "version_code": 33808,
+  "uapi": 7,
+  "workflow_run": 53065539032,
+  "workflow_commit": "b21914bba59f7d43e121ea597ff2f83cc8329ceb",
+  "run_status": "success",
+  "windows_simulation_run": 53066241918,
+  "windows_simulations_passed": 29,
+  "tests_local_passed": 14,
+  "hardware_tested": false,
+  "previous_working_version": "v3.4.2",
+  "artifacts": [
+    {
+      "name": "experimental-reference",
+      "id": 18372371646,
+      "sha256": "9e0d22d08e0074dc9dd05fcf0dc8b6acc8c39364eefe9f86018573c85a0c41ef",
+      "bytes": 47519372,
+      "run_id": 53065539032,
+      "commit": "b21914bba59f7d43e121ea597ff2f83cc8329ceb",
+      "expires_at": "2027-01-15T01:14:47Z"
+    },
+    {
+      "name": "experimental-kernelsu-next",
+      "id": 18372332225,
+      "sha256": "8d856ac98e8890c6a40aef520c7dcbe0ef3e3c061ff2833daef7c5050565b96d",
+      "bytes": 47849292,
+      "run_id": 53065539032,
+      "commit": "b21914bba59f7d43e121ea597ff2f83cc8329ceb",
+      "expires_at": "2027-01-15T01:13:36Z"
+    },
+    {
+      "name": "experimental-comparison",
+      "id": 18372251461,
+      "sha256": "88849acdd0485b5534be8f13d56e837c6bf62dd99c485819fa37b3677f857127",
+      "bytes": 825,
+      "run_id": 53065539032,
+      "commit": "b21914bba59f7d43e121ea597ff2f83cc8329ceb",
+      "expires_at": "2027-01-15T01:14:58Z"
+    },
+    {
+      "name": "verified-manager-v3.5.0",
+      "id": 18372125197,
+      "sha256": "ac6adec2b657f39f91521be548698f166450b6fc6110664b98d2eb68df1a2ded",
+      "bytes": 17461906,
+      "run_id": 53065539032,
+      "commit": "b21914bba59f7d43e121ea597ff2f83cc8329ceb",
+      "expires_at": "2027-01-15T00:56:39Z"
+    },
+    {
+      "name": "g75-public-reference",
+      "id": 18372185359,
+      "sha256": "41d5423d4d29931d0cfbdf984b29e2a785f878c62c940441c3dbd1c45d774ec4",
+      "bytes": 15520445,
+      "run_id": 53065859297,
+      "commit": "e43763f17e27d654d2895ff433f8b94f64448585",
+      "expires_at": "2027-01-15T00:59:06Z"
+    }
+  ]
+}
