@@ -126,6 +126,14 @@ def main(variant):
         report["ksu_commit_count"] = run("git", "rev-list", "--count", "HEAD",
                                           cwd=ksu, capture=True)
 
+        version = lock["kernelsu"]["version_code"]
+        if int(report["ksu_commit_count"]) + 30000 != version:
+            raise ValueError("KernelSU version differs from the pinned release")
+        uapi = lock["kernelsu"]["uapi"]
+        if f"KERNEL_SU_UAPI_VERSION = {uapi};" not in (ksu / "uapi/supercall.h").read_text():
+            raise ValueError("Unexpected KernelSU UAPI")
+        report.update(ksu_version=version, ksu_uapi=uapi)
+
     make = ["make", "-C", source, f"O={output}", "ARCH=arm64", "LLVM=1",
             "LLVM_IAS=1", "CROSS_COMPILE=aarch64-linux-gnu-", "LOCALVERSION=",
             "KCFLAGS=-D__ANDROID_COMMON_KERNEL__"]
@@ -184,7 +192,28 @@ def main(variant):
     (artifacts / "source-integration.diff").write_text(
         run("git", "diff", "--no-ext-diff", cwd=source, capture=True) + "\n")
     jobs = min(os.cpu_count() or 2, 4)
+    if variant == "kernelsu-next":
+        # v3.5.0 decides whether to build its preinit runner at Kbuild parse time.
+        run(*make, f"-j{jobs}", "headers", env=env)
+        if not (output / "usr/include/linux/unistd.h").is_file():
+            raise ValueError("Missing exported UAPI headers for KernelSU preinit")
     run(*make, f"-j{jobs}", "Image", "Image.gz", "Image.lz4", "modules", env=env)
+    if variant == "kernelsu-next":
+        obj = output / "drivers/kernelsu"
+        init_cmd = (obj / "core/.init.o.cmd").read_text()
+        manager_cmd = (obj / "manager/.apk_sign.o.cmd").read_text()
+        manager = lock["kernelsu"]["manager"]
+        if (f"-DKSU_VERSION={version} " not in init_cmd
+                or lock["kernelsu"]["tag"] not in init_cmd
+                or manager["certificate_sha256"] not in manager_cmd
+                or f'-DEXPECTED_MANAGER_SIZE={hex(manager["certificate_size"])} ' not in manager_cmd):
+            raise ValueError("Compiled KernelSU identity or Manager mismatch")
+        runner = obj / "preinit/runner.elf"
+        if not runner.is_file() or runner.read_bytes()[18:20] != bytes([183, 0]):
+            raise ValueError("Missing arm64 preinit runner")
+        report["ksu_preinit_arm64_sha256"] = sha256(runner)
+        report["ksu_manager_certificate_sha256"] = manager["certificate_sha256"]
+        print(f"KernelSU Next {version}, UAPI {uapi}, preinit arm64 and Manager flags verified")
     image = output / "arch/arm64/boot/Image"
     report["image_checks"] = check_image(image)
     check_config(config, variant)

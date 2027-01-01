@@ -2,7 +2,7 @@ name: Experimental GKI 6.6.87 and KernelSU Next
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'update/ksunext-v3.5.0-sorap']
     paths:
       - '.github/workflows/build.yml'
       - 'scripts/**'
@@ -27,6 +27,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tests -v
+      - run: python3 -m unittest discover -s analysis -p 'test_*.py' -v
       - run: python3 scripts/validate.py --inputs
 
   build:
@@ -84,11 +85,50 @@ jobs:
             downloaded/experimental-kernelsu-next/kernelsu-next \
             > comparison.json
           cat comparison.json
+          for variant in reference kernelsu-next; do
+            (cd "downloaded/experimental-$variant/$variant" && sha256sum --quiet -c SHA256SUMS)
+          done
+          python3 analysis/verify_device_modules.py --build-dir downloaded/experimental-kernelsu-next/kernelsu-next --output device-checks.json
           printf '%s\n' 'Experimental build only. Device compatibility is NOT verified.' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: experimental-comparison
-          path: comparison.json
+          path: |
+            comparison.json
+            device-checks.json
+          if-no-files-found: error
+          retention-days: 14
+
+  manager:
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the standard Manager from the pinned release
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=$(jq -er '.kernelsu.tag' sources.lock.json)
+          apk=$(jq -er '.kernelsu.manager.name' sources.lock.json)
+          sha=$(jq -er '.kernelsu.manager.sha256' sources.lock.json)
+          cert=$(jq -er '.kernelsu.manager.certificate_sha256' sources.lock.json)
+          mkdir manager
+          cd manager
+          curl -fLsS --proto '=https' --retry 3 -o "$apk" "https://github.com/KernelSU-Next/KernelSU-Next/releases/download/$tag/$apk"
+          echo "$sha  $apk" | sha256sum -c -
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          "$signer" verify --verbose --print-certs "$apk" | tee verification.txt
+          grep -Eq '^Verified using v2 scheme .*: true$' verification.txt
+          grep -Fx 'Number of signers: 1' verification.txt
+          grep -Fx "Signer #1 certificate SHA-256 digest: $cert" verification.txt
+          sha256sum "$apk" > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-manager-v3.5.0
+          path: manager/
           if-no-files-found: error
           retention-days: 14

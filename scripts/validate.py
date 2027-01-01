@@ -199,8 +199,8 @@ def compare(reference, modified):
                    for key in ca.keys() | cb.keys()
                    if ca.get(key, "n") != cb.get(key, "n")}
     unexpected = {key: value for key, value in differences.items()
-                  if not key.startswith("CONFIG_KSU")}
-    report = {"passed": not (removed or changed or unexpected),
+                  if key != "CONFIG_KSU"}
+    report = {"passed": not (removed or changed or added or unexpected),
               "reference_symbols": len(a), "modified_symbols": len(b),
               "removed": removed, "changed": changed, "added": added,
               "config_changes": differences,
