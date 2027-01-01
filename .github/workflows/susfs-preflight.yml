@@ -27,6 +27,25 @@ jobs:
           patch_file="$GITHUB_WORKSPACE/susfs/kernel_patches/50_add_susfs_in_gki-android15-6.6.patch"
           test -f "$patch_file"
           sha256sum "$patch_file" | tee results/patch-sha256.txt
+          # SUSFS 6.6 patch expects dma-buf.h as context; ACK <= 6.6.92 lacks it.
+          test "$(grep -c '^#include <linux/cpufreq_times.h> --batch -p1 < "$patch_file") 2>&1 | tee results/patch-dry-run.log
+          patch_status=${PIPESTATUS[0]}
+          set -e
+          printf 'patch_exit_code=%s\n' "$patch_status" | tee results/status.txt
+          if [ "$patch_status" -ne 0 ]; then
+            echo "::error::Patch needs adaptation to the pinned G75 kernel source."
+            exit "$patch_status"
+          fi
+      - name: Preserve diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: g75-susfs-preflight
+          path: results/
+          if-no-files-found: warn
+          retention-days: 14
+ kernel/fs/proc/base.c)" = 1
+          sed -i '/^#include <linux\/cpufreq_times.h>$/a #include <linux/dma-buf.h>' kernel/fs/proc/base.c
           set +e
           (cd kernel && patch --dry-run --batch -p1 < "$patch_file") 2>&1 | tee results/patch-dry-run.log
           patch_status=${PIPESTATUS[0]}
