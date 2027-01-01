@@ -8,7 +8,7 @@ A base continua em Android 16, patch 2026-04-01 e GKI 6.6.87, KMI
 mudou. A versão do kernel exibida por `uname -r` permanece
 `6.6.87-android15-8-lab-4k`. O Manager identifica a nova parte integrada
 como **v3.5.0, 33808-7, BUILT-IN**. O proprietário confirmou o
-funcionamento após reiniciar. Veja o [registro do teste físico](compatibilidade-lkm.md).
+funcionamento após reiniciar.
 
 O [modelo do guia](../update/LEIA-ME.txt.in) acompanha a receita.
 Use a versão preenchida distribuída no ZIP. A imagem nova atualiza
@@ -114,7 +114,23 @@ execução juntos. Não misture saídas antigas e novas.
 
 ## Resultado no aparelho
 
-O proprietário confirmou a v3.5.0 integrada após o teste temporário e a
-reinicialização com a imagem gravada. A [avaliação de compatibilidade](compatibilidade-lkm.md)
-registra os limites desse teste e os hashes da cópia de recuperação. Os relatórios
-originais preservam o estado das verificações no momento do empacotamento.
+O teste ocorreu depois da geração dos relatórios de compilação. Segundo o
+relato e as capturas de tela do proprietário, o XT2437-1 com firmware
+W1UQ36H.73-38 iniciou o Android no teste temporário. O Manager exibiu
+`v3.5.0 (33808-7)` em modo `BUILT-IN`.
+
+O Fastboot indicou sucesso ao gravar `boot_a` e `boot_b`. Após reiniciar, o
+proprietário confirmou que a v3.5.0 estava em execução com o SELinux em
+`Enforcing`. O registro não identifica o slot ativo. Não houve leitura de
+volta das partições nem teste de inicialização separado de cada slot.
+
+### Cópia verificada
+
+O [manifesto de entrega](entrega-v3.5.0.json) registra os hashes do ZIP e dos
+nove arquivos que ele contém. Estes são os valores do pacote original e da
+imagem usada no teste.
+
+| Arquivo | SHA-256 |
+|---|---|
+| `MotoG75-KernelSU-Next-v3.5.0.zip` | `fc6200fb235e1df4d232f7dc11930e2850af46deb4fca051ef0ccb301491db16` |
+| `boot-g75-v3.5.0.img` | `f6ffe40b67b10e92bc5554205f042d8f14b444a5aa168ac85d7f1b4ac06de89e` |

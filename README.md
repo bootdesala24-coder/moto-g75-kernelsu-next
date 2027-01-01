@@ -5,8 +5,7 @@ passaram. O novo kernel integrado é o **33808, UAPI 7** para o XT2437-1,
 firmware W1UQ36H.73-38, retbr. O proprietário confirmou a inicialização temporária
 e o funcionamento da v3.5.0 após a gravação e a reinicialização.
 
-Veja o [registro do teste físico e a avaliação de compatibilidade com LKM](docs/compatibilidade-lkm.md).
-
+- Consulte o [resultado do teste no aparelho](docs/atualizacao-v3.5.0.md#resultado-no-aparelho).
 - [Leia o relatório da atualização e a receita de reprodução](docs/atualizacao-v3.5.0.md).
 - Consulte a [validação do boot](docs/validacao-v3.5.0.json) e o
   [manifesto com os hashes do ZIP e dos artefatos](docs/entrega-v3.5.0.json).
@@ -345,10 +344,6 @@ release pública automática nem validação física implícita.
 - Preparar recuperação específica antes do primeiro teste de inicialização.
 - Validar no aparelho inicialização, root, SELinux, rede móvel, Wi-Fi, Bluetooth, GPS,
   câmeras, áudio, biometria, carregamento, suspensão, temperatura e reinicializações.
-
-Para o objetivo de obter root, o modo LKM do KernelSU Next também merece avaliação:
-ele pode preservar o kernel original, se as verificações de compatibilidade permitirem.
-Isso não foi instalado ou testado neste aparelho.
 
 ## Validação local dos scripts
 
